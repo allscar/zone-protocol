@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZONE: PROTOCOL // TRINITY</title>
+
+    <!-- SOCIAL META TAGS -->
+    <meta property="og:title" content="ZONE: PROTOCOL // TRINITY">
+    <meta property="og:description" content="Neural Architecture for High-Performance Musicians.">
+    <meta property="og:image" content="operator_anime_v2.png">
+    <meta property="og:type" content="website">
+
+    <!-- FAVICON -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡️</text></svg>">
+
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600&family=Cormorant+Garamond:ital,wght@1,400;1,600&family=JetBrains+Mono:wght@300&family=Noto+Sans+TC:wght@100;300;400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #080808;
+            --surface-color: #111111;
+            --text-primary: #f2f2f2;
+            --text-secondary: #888888;
+            --accent-color: #ffffff;
+            --highlight-color: #d4af37;
+            --border-color: rgba(255, 255, 255, 0.08);
+
+            --font-display: 'Space Grotesk', 'Noto Sans TC', sans-serif;
+            --font-serif: 'Cormorant Garamond', serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --easing: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            line-height: 1.6;
+            overflow-x: hidden;
+            font-size: 15px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* CHINESE TYPOGRAPHY TUNING */
+        :lang(zh),
+        .t[data-zh] {
+            font-weight: 300;
+            letter-spacing: 0.08em;
+        }
+
+        /* AMBIENT GLOW */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 80vw;
+            height: 80vh;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* GRID LINES */
+        .grid-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(var(--border-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
+            background-size: 100px 100px;
+            opacity: 0.3;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 80px 20px;
+            position: relative;
+        }
+
+        /* TYPOGRAPHY */
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 300;
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-family: var(--font-serif);
+            font-weight: 400;
+            font-style: italic;
+            font-size: 2.5rem;
+            line-height: 1.1;
+            margin-bottom: 40px;
+            background: linear-gradient(to right, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* HEADER */
+        header {
+            margin-bottom: 100px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .user-tag {
+            border: 1px solid var(--border-color);
+            padding: 5px 10px;
+            border-radius: 50px;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .user-tag:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        /* OPERATOR PROFILE */
+        .operator-frame {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            position: relative;
+            filter: grayscale(100%) contrast(1.2);
+            transition: all 0.5s var(--easing);
+        }
+
+        .operator-frame:hover {
+            filter: grayscale(0%) contrast(1);
+            border-color: var(--highlight-color);
+            transform: scale(1.05);
+        }
+
+        .operator-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--highlight-color);
+            opacity: 0.5;
+            animation: scan 3s linear infinite;
+            box-shadow: 0 0 10px var(--highlight-color);
+        }
+
+        @keyframes scan {
+            0% {
+                top: -10%;
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                top: 110%;
+                opacity: 0;
+            }
+        }
+
+        /* MODULES */
+        .module {
+            margin-bottom: 80px;
+        }
+
+        .module-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            display: block;
+            letter-spacing: 0.1em;
+        }
+
+        .module-label::before {
+            content: "///";
+            margin-right: 10px;
+            color: var(--highlight-color);
+        }
+
+        /* BUTTONS */
+        .btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.4s var(--easing);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            text-decoration: none;
+            /* Remove underline for <a> tags */
+        }
+
+        .btn:hover {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+            transform: scale(1.01);
+        }
+
+        .btn span:last-child {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.1rem;
+            opacity: 0.5;
+        }
+
+        .btn:hover span:last-child {
+            opacity: 1;
+        }
+
+        /* ACCORDION */
+        .accordion-item {
+            border-top: 1px solid var(--border-color);
+        }
+
+        .accordion-item:last-child {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .accordion-header {
+            padding: 30px 0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .accordion-header:hover .accordion-title {
+            color: var(--highlight-color);
+            padding-left: 10px;
+        }
+
+        .accordion-title {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            transition: padding 0.3s var(--easing);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s var(--easing);
+        }
+
+        .accordion-inner {
+            padding: 0 0 40px 0;
+            color: var(--text-secondary);
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 90%;
+        }
+
+        .accordion-inner strong {
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .accordion-inner ol {
+            list-style: none;
+            counter-reset: protocol-counter;
+        }
+
+        .accordion-inner li {
+            margin-bottom: 15px;
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .accordion-inner li::before {
+            counter-increment: protocol-counter;
+            content: "0" counter(protocol-counter);
+            position: absolute;
+            left: 0;
+            top: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--highlight-color);
+        }
+
+        /* SALES */
+        .sales-box {
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%);
+            text-align: center;
+        }
+
+        .warning-label {
+            font-family: var(--font-mono);
+            color: var(--highlight-color);
+            font-size: 0.7rem;
+            border: 1px solid var(--highlight-color);
+            display: inline-block;
+            padding: 5px 10px;
+            margin-bottom: 20px;
+        }
+
+        .sales-text {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.4rem;
+            color: var(--text-primary);
+            margin-bottom: 40px;
+        }
+
+        .payment-info {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 0;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            text-align: left;
+        }
+
+        .payment-info div span:first-child {
+            display: block;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .btn-gold {
+            background: var(--highlight-color);
+            color: #000;
+            border-color: var(--highlight-color);
+            font-weight: 600;
+        }
+
+        .btn-gold:hover {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+        }
+
+        /* FOOTER */
+        footer {
+            margin-top: 100px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        /* LANGUAGE TOGGLE */
+        .lang-switch {
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            padding: 5px 10px;
+            border-radius: 50px;
+            margin-left: 10px;
+            transition: all 0.3s;
+        }
+
+        .lang-switch:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .lang-active {
+            color: var(--highlight-color);
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="grid-lines"></div>
+
+    <div class="container">
+
+        <header>
+            <div style="display: flex; align-items: center; gap: 30px;">
+                <div class="operator-frame">
+                    <img src="operator_anime_v2.png" alt="OPERATOR" class="operator-img">
+                    <div class="scan-line"></div>
+                </div>
+                <div>
+                    <h1 class="t" data-en="ZONE: PROTOCOL" data-zh="ZONE: 領域協議">ZONE: 領域協議</h1>
+                    <h2 class="t" data-en="Neural Architecture" data-zh="神經架構系統">神經架構系統</h2>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center;">
+                <div class="mono user-tag">GUEST_01 // LEVEL 1</div>
+                <div class="mono lang-switch" onclick="toggleLanguage()">
+                    <span id="lang-en">EN</span> / <span id="lang-zh" class="lang-active">中</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MODULE 1 -->
+        <div class="module">
+            <span class="module-label t" data-en="DATA_INGESTION" data-zh="數據攝入">數據攝入</span>
+
+            <!-- LINK 1: DIVINE MEDITATION TAB -->
+            <a href="https://drive.google.com/file/d/1tZ_0d4j_2QaD9RqCJtd-6sg9gS9CHP6E/view?usp=sharing" target="_blank"
+                class="btn">
+                <span class="t" data-en="Divine Meditation Tab" data-zh="神聖冥想吉他譜">神聖冥想吉他譜</span>
+                <span>↓</span>
+            </a>
+
+            <!-- ACTION: INITIATE PROTOCOL -->
+            <button class="btn"
+                onclick="document.getElementById('execution-sequence').scrollIntoView({behavior: 'smooth'})">
+                <span class="t" data-en="INITIATE: Warmup Protocol" data-zh="啟動：Zone 暖手程序">啟動：Zone 暖手程序</span>
+                <span>↓</span>
+            </button>
+        </div>
+
+        <!-- MODULE 2 -->
+        <div class="module" id="execution-sequence">
+            <span class="module-label t" data-en="EXECUTION_SEQUENCE" data-zh="執行序列">執行序列</span>
+
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="accordion-title t" data-en="PHASE 1: PHYSICAL RESET"
+                            data-zh="第一階段：物理重置">第一階段：物理重置</span>
+                        <span class="mono">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <strong class="t" data-en="Target: Parasympathetic Activation"
+                                data-zh="目標：副交感神經啟動">目標：副交感神經啟動</strong>
+                            <ol>
+                                <li class="t" data-en="Disengage from instrument. Hands neutral."
+                                    data-zh="放下吉他，雙手自然垂下。">放下吉他，雙手自然垂下。</li>
+                                <li class="t"
+                                    data-en="Execute Box Breathing: In (4s) -> Hold (4s) -> Out (4s) -> Hold (4s)."
+                                    data-zh="執行箱式呼吸：吸氣 4秒 -> 憋氣 4秒 -> 吐氣 4秒 -> 憋氣 4秒。">執行箱式呼吸：吸氣 4秒 -> 憋氣 4秒 -> 吐氣 4秒 ->
+                                    憋氣 4秒。</li>
+                                <li class="t" data-en="Visualization: Imagine breathing along the edges of a square."
+                                    data-zh="視覺化：想像你的呼吸沿著一個正方形的四個邊移動。">視覺化：想像你的呼吸沿著一個正方形的四個邊移動。</li>
+                                <li class="t" data-en="Repeat for 3 cycles until you feel a pulse in your fingertips."
+                                    data-zh="重複 3 個循環，直到感受指尖有微微的脈搏感。">重複 3 個循環，直到感受指尖有微微的脈搏感。</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="accordion-title t" data-en="PHASE 2: MECHANICS"
+                            data-zh="第二階段：機械校準">第二階段：機械校準</span>
+                        <span class="mono">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <strong class="t" data-en="Target: Kinetic Efficiency"
+                                data-zh="目標：動能效率最大化">目標：動能效率最大化</strong>
+                            <ol>
+                                <li class="t" data-en="Left Hand: Random Walk (3-Note-Per-String, Legato Only)."
+                                    data-zh="左手：指板隨機遊走 (每弦三音，僅用圓滑音)。">左手：指板隨機遊走 (每弦三音，僅用圓滑音)。</li>
+                                <li class="t"
+                                    data-en="Right Hand: Disengaged. Sound produced only by Hammer-on/Pull-off."
+                                    data-zh="右手：完全放鬆不撥弦。只靠左手的搥勾弦發聲。">右手：完全放鬆不撥弦。只靠左手的搥勾弦發聲。</li>
+                                <li class="t" data-en="Visualization: Fretboard is molten. Minimize contact time."
+                                    data-zh="視覺化：指板是滾燙的。手指觸弦時間要極短，像蜻蜓點水。">視覺化：指板是滾燙的。手指觸弦時間要極短，像蜻蜓點水。</li>
+                                <li class="t" data-en="Audit: Any noise means too much force. Less force = More speed."
+                                    data-zh="檢測：如果有雜音，代表用力過猛。力量越小，速度越快。">檢測：如果有雜音，代表用力過猛。力量越小，速度越快。</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="accordion-title t" data-en="PHASE 3: SYNC LOCK"
+                            data-zh="第三階段：同步率鎖定">第三階段：同步率鎖定</span>
+                        <span class="mono">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <strong class="t" data-en="Target: Neural-Motor Synchronization"
+                                data-zh="目標：神經-肌肉同步">目標：神經-肌肉同步</strong>
+                            <ol>
+                                <li class="t" data-en="Tempo: 80 BPM (Sub-threshold)." data-zh="速度：80 BPM (極慢速)。">速度：80
+                                    BPM (極慢速)。</li>
+                                <li class="t" data-en="Technique: Hybrid Picking (Pick + m + a) on a simple arpeggio."
+                                    data-zh="技巧：混合撥弦 (Pick + 中指 + 無名指) 彈奏簡單的和弦分解。">技巧：混合撥弦 (Pick + 中指 + 無名指) 彈奏簡單的和弦分解。
+                                </li>
+                                <li class="t" data-en="Audit: Attack transient must mask the click perfectly."
+                                    data-zh="聽覺檢測：撥弦聲必須「完美覆蓋」掉節拍器 Click 聲。">聽覺檢測：撥弦聲必須「完美覆蓋」掉節拍器 Click 聲。
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 3: NEURAL SCAN & SALES -->
+        <div class="module" id="sales-module">
+            <span class="module-label t" data-en="SYSTEM_DIAGNOSTIC" data-zh="系統診斷">系統診斷</span>
+
+            <!-- STATE 1: INITIAL -->
+            <div id="scan-initial" style="text-align: center; padding: 40px 0;">
+                <p class="mono text-secondary" style="margin-bottom: 20px;">
+                    <span class="t" data-en="> INITIATE NEURAL LINK..." data-zh="> 啟動神經連結...">> 啟動神經連結...</span>
+                </p>
+                <button class="btn" onclick="runNeuralScan()" style="justify-content: center;">
+                    <span class="t" data-en="[ RUN SYSTEM SCAN ]" data-zh="[ 執行系統掃描 ]">[ 執行系統掃描 ]</span>
+                </button>
+            </div>
+
+            <!-- STATE 2: SCANNING (Hidden) -->
+            <div id="scan-process" style="display: none; padding: 20px;">
+                <div class="mono text-accent" id="scan-log">
+                    > CONNECTING TO CORTEX...<br>
+                </div>
+                <div class="loader-bar" style="width: 100%; margin-top: 20px; background: #222;">
+                    <div class="loader-progress" id="scan-progress" style="background: var(--highlight-color);"></div>
+                </div>
+            </div>
+
+            <!-- STATE 3: RESULTS (Hidden) -->
+            <div id="scan-results" style="display: none;">
+                <div class="sales-box" style="border-color: var(--warning-color); background: rgba(255, 51, 51, 0.05);">
+                    <div class="warning-label t" data-en="CRITICAL ERROR DETECTED" data-zh="偵測到嚴重錯誤"
+                        style="color: var(--warning-color); border-color: var(--warning-color);">偵測到嚴重錯誤
+                    </div>
+                    <h2 style="color: var(--warning-color); font-size: 1.5rem; margin-bottom: 20px;">ERROR_CODE:
+                        STUCK_SPEED</h2>
+
+                    <div class="accordion-inner"
+                        style="text-align: left; margin: 0 auto; max-width: 100%; padding-left: 0; border: none;">
+                        <p class="t" data-en="Practice alone cannot save you." data-zh="光靠「練習」是救不了你的。">光靠「練習」是救不了你的。</p>
+                        <p class="t"
+                            data-en="If you've been practicing for years but your income and skills are still bottlenecked, it's not because you don't practice enough."
+                            data-zh="如果你這幾年練得很勤，但收入和技術卻依然卡在瓶頸，那不是因為你練得不夠多。">如果你這幾年練得很勤，但收入和技術卻依然卡在瓶頸，那不是因為你練得不夠多。</p>
+                        <p class="t" data-en="It's because your 'Firmware Architecture' has a vulnerability."
+                            data-zh="而是因為你的「韌體架構」有漏洞。">而是因為你的「韌體架構」有漏洞。
+                        </p>
+                        <ul style="list-style: none; margin: 20px 0; color: var(--text-secondary);">
+                            <li>❌ <span class="t" data-en="Wrong muscle memory → Injury"
+                                    data-zh="用錯誤的肌肉記憶堆疊速度 → 練越久，傷越深">用錯誤的肌肉記憶堆疊速度 → 練越久，傷越深</span></li>
+                            <li>❌ <span class="t" data-en="No business mindset → No ROI"
+                                    data-zh="缺乏變現思維 → 彈得再快，無法回收">缺乏變現思維 → 彈得再快，無法回收</span></li>
+                            <li>❌ <span class="t" data-en="Anxiety & Burnout Loop"
+                                    data-zh="在焦慮與倦怠中無限輪迴">在焦慮與倦怠中無限輪迴</span></li>
+                        </ul>
+                        <p class="text-primary t" data-en="You need a Forced Overwrite." data-zh="你需要一次徹底的「強制覆寫」。"
+                            style="font-weight: bold; margin-top: 20px; text-align: center;">你需要一次徹底的「強制覆寫」。</p>
+                    </div>
+
+                    <div class="h-line" style="background: var(--warning-color); opacity: 0.3;"></div>
+
+                    <div class="payment-info">
+                        <div style="grid-column: 1 / -1; text-align: center; margin-bottom: 10px;">
+                            <span class="t" data-en="STRATEGY AUDIT (1-ON-1)" data-zh="1對1 戰略診斷 (Strategy Audit)"
+                                style="color: var(--highlight-color); font-weight: bold;">1對1 戰略診斷 (Strategy
+                                Audit)</span>
+                        </div>
+                        <div>
+                            <span class="t" data-en="BANK" data-zh="銀行代碼">銀行代碼</span>
+                            012 (Fubon)
+                        </div>
+                        <div>
+                            <span class="t" data-en="ACCOUNT" data-zh="銀行帳號">銀行帳號</span>
+                            81680004291081
+                        </div>
+                        <div>
+                            <span class="t" data-en="NAME" data-zh="戶名">戶名</span>
+                            施竣中
+                        </div>
+                        <div>
+                            <span class="t" data-en="AMOUNT" data-zh="金額">金額</span>
+                            <span style="text-decoration: line-through; color: #666; font-size: 0.8em;">$200
+                                USD</span><br>
+                            <span style="color: var(--highlight-color);">$3,000 TWD</span>
+                        </div>
+                    </div>
+
+                    <div class="mono text-dim" style="font-size: 0.7rem; margin-bottom: 20px;">
+                        <span class="t" data-en="*Transfer and DM screenshot to unlock calendar."
+                            data-zh="*轉帳後請截圖回傳 IG 私訊以開通權限。">*轉帳後請截圖回傳 IG 私訊以開通權限。</span>
+                    </div>
+
+                    <!-- LINK 3: SALES BUTTON -->
+                    <a href="https://calendly.com/support-guitarheroacademy/60" target="_blank" class="btn btn-gold"
+                        style="border-color: var(--warning-color); background: rgba(255,51,51,0.1);">
+                        <span class="t" data-en="INITIATE OVERWRITE" data-zh="啟動強制覆寫 (DM Me)">啟動強制覆寫 (DM Me)</span>
+                        <span>→</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;">
+                <div>ZONE NEURAL SYSTEMS © 2025</div>
+                <a href="https://instagram.com/" target="_blank"
+                    style="color: var(--text-secondary); text-decoration: none; font-size: 0.7rem; border: 1px solid var(--border-color); padding: 5px 10px; display: inline-block; width: fit-content;"
+                    class="mono">
+                    <span class="t" data-en="[ CONNECT: OPERATOR // IG ]" data-zh="[ 連結：操作員 // IG ]">[ 連結：操作員 // IG
+                        ]</span>
+                </a>
+            </div>
+            <div class="mono t" data-en="DESIGNED FOR PERFECTION" data-zh="為完美而生">為完美而生</div>
+        </footer>
+
+    </div>
+
+    <script>
+        // LANGUAGE TOGGLE
+        let currentLang = 'zh';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'zh' : 'en';
+
+            // Update Text
+            document.querySelectorAll('.t').forEach(el => {
+                el.innerHTML = el.getAttribute(`data-${currentLang}`);
+            });
+
+            // Update Toggle UI
+            document.getElementById('lang-en').classList.toggle('lang-active');
+            document.getElementById('lang-zh').classList.toggle('lang-active');
+        }
+
+        // NEURAL SCAN LOGIC
+        function runNeuralScan() {
+            const initial = document.getElementById('scan-initial');
+            const process = document.getElementById('scan-process');
+            const results = document.getElementById('scan-results');
+            const log = document.getElementById('scan-log');
+            const progress = document.getElementById('scan-progress');
+
+            // Switch to process view
+            initial.style.display = 'none';
+            process.style.display = 'block';
+
+            const logs = [
+                "> CHECKING NEURAL PATHWAYS...",
+                "> ANALYZING MOTOR CORTEX...",
+                "> SYNCHRONIZING HEMISPHERES...",
+                "> DETECTING ANOMALIES...",
+                "> ERROR FOUND..."
+            ];
+
+            let step = 0;
+            let width = 0;
+
+            const interval = setInterval(() => {
+                width += 2;
+                if (width > 100) width = 100;
+                progress.style.width = width + '%';
+
+                if (width % 20 === 0 && step < logs.length) {
+                    log.innerHTML += logs[step] + "<br>";
+                    step++;
+                }
+
+                if (width >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        process.style.display = 'none';
+                        results.style.display = 'block';
+                        // Trigger a glitch effect or sound here if possible
+                    }, 500);
+                }
+            }, 50);
+        }
+
+        // ACCORDION
+        const headers = document.querySelectorAll('.accordion-header');
+        headers.forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.nextElementSibling;
+                const icon = header.querySelector('.mono');
+
+                // Close others
+                document.querySelectorAll('.accordion-content').forEach(item => {
+                    if (item !== content) {
+                        item.style.maxHeight = null;
+                        item.previousElementSibling.querySelector('.mono').innerText = '+';
+                    }
+                });
+
+                // Toggle current
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                    icon.innerText = '+';
+                } else {
+                    content.style.maxHeight = content.scrollHeight + "px";
+                    icon.innerText = '-';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
